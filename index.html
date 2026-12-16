@@ -58,7 +58,7 @@ def winding_trail(samples=840):
     return path`;
 document.getElementById('code').textContent=CODE;
 
-const WISHES=["Giáng sinh an lành!","Chúc chị Nguyên một mùa Noel ấm áp, bình an và ngập tràn niềm vui.","Mong mọi điều tốt đẹp sẽ đến với chị trong năm mới."];
+const WISHES=["Giáng sinh an lành!","Chúc mọi người một mùa Noel ấm áp, bình an và ngập tràn niềm vui.","Mong mọi điều tốt đẹp sẽ đến với mọi người trong năm mới."];
 const wish=document.getElementById('wish');let wi=0;
 function showWish(){wish.style.opacity=0;setTimeout(()=>{wish.textContent=WISHES[wi++%WISHES.length];wish.style.opacity=1},reduce?0:900)}
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
