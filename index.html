@@ -1,1 +1,391 @@
 
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081326">
+<title>Christmas Dream</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+ background:radial-gradient(ellipse at 50% 65%,#263b58 0%,#101e36 48%,#050c1b 100%);
+ color:#f9e8c5;
+ font-family:Georgia,serif;
+}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.header{
+ position:absolute;top:6%;width:100%;
+ text-align:center;pointer-events:none;
+}
+.header small{
+ letter-spacing:5px;font-size:10px;
+ color:#d5b987;
+}
+.header h1{
+ font-size:clamp(37px,8vw,70px);
+ font-weight:normal;font-style:italic;
+ margin:12px 0;
+ color:#f8e5bc;
+ text-shadow:0 0 25px #cba76b;
+}
+.header p{
+ font:11px Arial,sans-serif;
+ letter-spacing:4px;color:#b7c5d8;
+}
+
+.footer{
+ position:absolute;bottom:8%;width:100%;
+ text-align:center;padding:0 20px;
+}
+#wish{
+ font-size:clamp(17px,3vw,24px);
+ line-height:1.8;
+ color:#f6e5c5;
+ text-shadow:0 0 18px #d3a85d;
+ transition:opacity 1s;
+}
+#subwish{
+ font:11px Arial,sans-serif;
+ letter-spacing:2px;color:#c2c9d3;
+ margin-top:12px;
+}
+.controls{
+ position:absolute;bottom:2.5%;
+ left:50%;transform:translateX(-50%);
+ display:flex;gap:10px;
+}
+button{
+ border:1px solid rgba(225,193,133,.55);
+ background:rgba(10,22,40,.75);
+ color:#f5dfb5;
+ border-radius:30px;
+ padding:11px 20px;
+ font:12px Arial,sans-serif;
+ letter-spacing:1px;
+ backdrop-filter:blur(10px);
+}
+button:active{background:#32425a}
+
+@media(max-height:650px){
+ .header{top:3%}
+ .header h1{margin:5px}
+ .footer{bottom:12%}
+}
+@media(prefers-reduced-motion:reduce){
+ *{scroll-behavior:auto!important}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="header">
+ <small>✦ SEASON OF WONDER ✦</small>
+ <h1>Merry Christmas</h1>
+ <p>PEACE · LOVE · HAPPINESS</p>
+</div>
+
+<div class="footer">
+ <div id="wish">Chúc bạn một mùa Giáng sinh an lành.</div>
+ <div id="subwish">MAY YOUR DAYS BE FILLED WITH MAGIC</div>
+</div>
+
+<div class="controls">
+ <button id="music">♫ BẬT NHẠC</button>
+</div>
+
+<audio id="audio" loop preload="none">
+ <source src="christmas-piano.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d",{alpha:true});
+
+const reduced=window.matchMedia(
+ "(prefers-reduced-motion: reduce)"
+).matches;
+
+let W=0,H=0,DPR=1;
+let flakes=[];
+let lights=[];
+let last=0;
+let rotation=0;
+let running=true;
+
+function resize(){
+ W=innerWidth;
+ H=innerHeight;
+ DPR=Math.min(devicePixelRatio||1,1.25);
+
+ canvas.width=Math.round(W*DPR);
+ canvas.height=Math.round(H*DPR);
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+
+ makeSnow();
+ makeLights();
+}
+
+function makeSnow(){
+ flakes=[];
+ const count=W<600?45:85;
+
+ for(let i=0;i<count;i++){
+  flakes.push({
+   x:Math.random()*W,
+   y:Math.random()*H,
+   r:Math.random()*1.7+.5,
+   speed:.25+Math.random()*.55,
+   phase:Math.random()*6
+  });
+ }
+}
+
+function makeLights(){
+ lights=[];
+ for(let i=0;i<65;i++){
+  lights.push({
+   x:Math.random()*W,
+   y:Math.random()*H,
+   r:Math.random()*2+1,
+   phase:Math.random()*6,
+   color:i%3===0?"#e8bd79":"#a7c5d8"
+  });
+ }
+}
+
+function treeRadius(d){
+ return Math.sin(Math.PI*d*.87)*.46+.015;
+}
+
+function drawTree(time){
+ const size=Math.min(H*.55,W*.72);
+ const cx=W/2;
+ const top=H*.27;
+ const base=top+size;
+
+ // Ánh sáng dưới cây
+ const ground=ctx.createRadialGradient(
+  cx,base,0,cx,base,size*.7
+ );
+ ground.addColorStop(0,"rgba(194,157,98,.17)");
+ ground.addColorStop(1,"rgba(194,157,98,0)");
+ ctx.fillStyle=ground;
+ ctx.fillRect(cx-size,base-size*.3,size*2,size*.5);
+
+ // Thân cây
+ ctx.fillStyle="#79502e";
+ ctx.fillRect(cx-size*.027,base-size*.02,size*.054,size*.09);
+
+ // Các tầng lá
+ const layers=7;
+ for(let i=layers-1;i>=0;i--){
+  const y=top+size*(.12+i*.115);
+  const width=size*(.09+i*.058);
+
+  ctx.beginPath();
+  ctx.moveTo(cx,y-size*.13);
+  ctx.lineTo(cx-width,y+size*.20);
+  ctx.quadraticCurveTo(
+   cx,y+size*.14,
+   cx+width,y+size*.20
+  );
+  ctx.closePath();
+
+  const grad=ctx.createLinearGradient(
+   cx-width,y,cx+width,y+size*.2
+  );
+  grad.addColorStop(0,"#173d36");
+  grad.addColorStop(.5,"#23604a");
+  grad.addColorStop(1,"#102c2a");
+
+  ctx.fillStyle=grad;
+  ctx.shadowColor="#285e4b";
+  ctx.shadowBlur=9;
+  ctx.fill();
+  ctx.shadowBlur=0;
+ }
+
+ // Các dải trang trí vàng
+ ctx.save();
+ ctx.strokeStyle="rgba(234,192,117,.75)";
+ ctx.lineWidth=1.3;
+ ctx.shadowColor="#e9bd70";
+ ctx.shadowBlur=8;
+
+ for(let i=0;i<4;i++){
+  const d=.28+i*.17;
+  const y=top+size*d;
+  const width=treeRadius(d)*size;
+
+  ctx.beginPath();
+  ctx.moveTo(cx-width,y);
+  ctx.quadraticCurveTo(
+   cx,y+size*.08,
+   cx+width,y
+  );
+  ctx.stroke();
+ }
+ ctx.restore();
+
+ // Quả châu
+ for(let i=0;i<15;i++){
+  const d=.25+(i%5)*.14;
+  const angle=i*2.4+rotation;
+  const r=treeRadius(d)*size*.78;
+
+  const x=cx+Math.cos(angle)*r;
+  const y=top+d*size;
+
+  ctx.beginPath();
+  ctx.arc(x,y,size*.009,0,Math.PI*2);
+  ctx.fillStyle=["#d7a65c","#c95b53","#dce4ed"][i%3];
+  ctx.shadowColor=ctx.fillStyle;
+  ctx.shadowBlur=9;
+  ctx.fill();
+  ctx.shadowBlur=0;
+ }
+
+ // Ngôi sao
+ const sy=top-size*.025;
+ const pulse=1+Math.sin(time*.002)*.08;
+
+ const glow=ctx.createRadialGradient(
+  cx,sy,0,cx,sy,size*.13*pulse
+ );
+ glow.addColorStop(0,"rgba(255,229,169,.65)");
+ glow.addColorStop(1,"rgba(255,229,169,0)");
+
+ ctx.fillStyle=glow;
+ ctx.beginPath();
+ ctx.arc(cx,sy,size*.13*pulse,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.save();
+ ctx.translate(cx,sy);
+ ctx.rotate(-Math.PI/2);
+ ctx.beginPath();
+
+ for(let i=0;i<10;i++){
+  const a=i*Math.PI/5;
+  const r=i%2?size*.015:size*.038;
+  if(i===0)ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+  else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+ }
+ ctx.closePath();
+ ctx.fillStyle="#ffedbd";
+ ctx.shadowColor="#ffcc73";
+ ctx.shadowBlur=20;
+ ctx.fill();
+ ctx.restore();
+}
+
+function draw(time){
+ if(!running)return;
+
+ const dt=Math.min((time-last)/16.67||1,2);
+ last=time;
+
+ ctx.clearRect(0,0,W,H);
+
+ if(!reduced)rotation+=.0005*dt;
+
+ // Bokeh
+ for(const p of lights){
+  const alpha=.12+.15*(Math.sin(time*.001+p.phase)+1)/2;
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=p.color;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.globalAlpha=1;
+
+ drawTree(time);
+
+ // Tuyết
+ ctx.fillStyle="#fff";
+ for(const s of flakes){
+  if(!reduced){
+   s.y+=s.speed*dt;
+   s.x+=Math.sin(time*.0007+s.phase)*.25*dt;
+  }
+
+  if(s.y>H+5){
+   s.y=-5;
+   s.x=Math.random()*W;
+  }
+
+  ctx.globalAlpha=.35+s.r*.17;
+  ctx.beginPath();
+  ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.globalAlpha=1;
+
+ if(!reduced)requestAnimationFrame(draw);
+}
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){
+  running=false;
+ }else if(!running){
+  running=true;
+  last=0;
+  requestAnimationFrame(draw);
+ }
+});
+
+resize();
+requestAnimationFrame(draw);
+window.addEventListener("resize",resize);
+
+// Lời chúc
+const wishes=[
+ "Chúc bạn một mùa Giáng sinh an lành. ❤️",
+ "Mong bình an và hạnh phúc luôn ở bên bạn.",
+ "Chúc mọi ước mơ đẹp sẽ thành hiện thực. ✨",
+ "Một mùa Noel ấm áp, tràn đầy yêu thương. 🎄"
+];
+
+let index=0;
+const wish=document.getElementById("wish");
+
+setInterval(()=>{
+ wish.style.opacity=0;
+ setTimeout(()=>{
+  index=(index+1)%wishes.length;
+  wish.textContent=wishes[index];
+  wish.style.opacity=1;
+ },800);
+},5000);
+
+// Nhạc piano từ file MP3
+const audio=document.getElementById("audio");
+const music=document.getElementById("music");
+let playing=false;
+
+music.addEventListener("click",async()=>{
+ try{
+  if(!playing){
+   await audio.play();
+   playing=true;
+   music.textContent="♫ TẮT NHẠC";
+  }else{
+   audio.pause();
+   playing=false;
+   music.textContent="♫ BẬT NHẠC";
+  }
+ }catch(e){
+  alert("Không tìm thấy file nhạc. Hãy thêm christmas-piano.mp3 vào cùng thư mục với index.html nhé!");
+ }
+});
+</script>
+</body>
+</html>
